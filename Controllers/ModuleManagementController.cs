@@ -13,7 +13,7 @@ namespace lottoly_pound.Controllers
         private readonly PermissionService _permissionService;
 
         public ModuleManagementController(ApplicationDbContext context, AuthService authService, PermissionService permissionService)
-        {
+        { 
             _context = context;
             _authService = authService;
             _permissionService = permissionService;
