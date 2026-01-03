@@ -1,0 +1,428 @@
+@model List<lottoly_pound.Models.SysPermission>
+@{
+    ViewData["Title"] = "จัดการสิทธิ์";
+    var modules = ViewBag.Modules as List<lottoly_pound.Models.SysModule>;
+    var childModules = ViewBag.ChildModules as List<lottoly_pound.Models.SysChildModule>;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-shield-check me-2"></i>จัดการสิทธิ์</h2>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createPermissionModal">
+        <i class="bi bi-plus-circle me-2"></i>เพิ่มสิทธิ์
+    </button>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>ลำดับ</th>
+                        <th>ชื่อสิทธิ์</th>
+                        <th>ชื่อแสดง</th>
+                        <th>ประเภท</th>
+                        <th>รหัสสิทธิ์</th>
+                        <th>โมดูล</th>
+                        <th>สถานะ</th>
+                        <th>จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.Count; i++)
+                    {
+                        var permission = Model[i];
+                        var module = modules?.FirstOrDefault(m => m.id == permission.moduleid);
+                        var childModule = childModules?.FirstOrDefault(cm => cm.id == permission.childmoduleid);
+                        <tr>
+                            <td>@(i + 1)</td>
+                            <td>@permission.permissionname</td>
+                            <td>@(permission.permissiondisplayname ?? "-")</td>
+                            <td><span class="badge bg-info">@permission.permissiontype</span></td>
+                            <td>@(permission.permissioncode ?? "-")</td>
+                            <td>
+                                @if (module != null)
+                                {
+                                    <span>@module.moduledisplayname</span>
+                                }
+                                @if (childModule != null)
+                                {
+                                    <span> / @childModule.childmoduledisplayname</span>
+                                }
+                                @if (module == null && childModule == null)
+                                {
+                                    <span>-</span>
+                                }
+                            </td>
+                            <td>
+                                @if (permission.isactive)
+                                {
+                                    <span class="badge bg-success">ใช้งาน</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">ปิดใช้งาน</span>
+                                }
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-warning text-white edit-permission" 
+                                        data-id="@permission.id" data-permissionname="@permission.permissionname"
+                                        data-permissiondisplayname="@permission.permissiondisplayname"
+                                        data-permissiontype="@permission.permissiontype"
+                                        data-permissioncode="@permission.permissioncode"
+                                        data-moduleid="@(permission.moduleid ?? 0)"
+                                        data-childmoduleid="@(permission.childmoduleid ?? 0)"
+                                        data-isactive="@permission.isactive"
+                                        data-remark="@permission.remark">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-danger delete-permission" 
+                                        data-id="@permission.id" data-permissionname="@permission.permissionname">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal สร้างสิทธิ์ / 创建权限模态框 -->
+<div class="modal fade" id="createPermissionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-shield-plus me-2"></i>เพิ่มสิทธิ์</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="createPermissionForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">ชื่อสิทธิ์ <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="permissionname" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">ชื่อแสดง</label>
+                            <input type="text" class="form-control" name="permissiondisplayname">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">ประเภท <span class="text-danger">*</span></label>
+                            <select class="form-select" name="permissiontype" required>
+                                <option value="">เลือกประเภท</option>
+                                <option value="view">ดู (View)</option>
+                                <option value="create">สร้าง (Create)</option>
+                                <option value="update">แก้ไข (Update)</option>
+                                <option value="delete">ลบ (Delete)</option>
+                                <option value="export">ส่งออก (Export)</option>
+                                <option value="import">นำเข้า (Import)</option>
+                                <option value="approve">อนุมัติ (Approve)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">รหัสสิทธิ์</label>
+                            <input type="text" class="form-control" name="permissioncode">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">โมดูลหลัก</label>
+                            <select class="form-select" name="moduleid" id="createModuleId">
+                                <option value="">เลือกโมดูล</option>
+                                @foreach (var module in modules ?? new List<lottoly_pound.Models.SysModule>())
+                                {
+                                    <option value="@module.id">@module.moduledisplayname</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">โมดูลย่อย</label>
+                            <select class="form-select" name="childmoduleid" id="createChildModuleId">
+                                <option value="">เลือกโมดูลย่อย</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="isactive" id="createPermissionIsActive" checked>
+                            <label class="form-check-label" for="createPermissionIsActive">ใช้งาน</label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">หมายเหตุ</label>
+                        <textarea class="form-control" name="remark" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="submit" class="btn btn-primary">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal แก้ไขสิทธิ์ / 编辑权限模态框 -->
+<div class="modal fade" id="editPermissionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>แก้ไขสิทธิ์</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editPermissionForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="editPermissionId">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">ชื่อสิทธิ์ <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="permissionname" id="editPermissionName" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">ชื่อแสดง</label>
+                            <input type="text" class="form-control" name="permissiondisplayname" id="editPermissionDisplayName">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">ประเภท <span class="text-danger">*</span></label>
+                            <select class="form-select" name="permissiontype" id="editPermissionType" required>
+                                <option value="view">ดู (View)</option>
+                                <option value="create">สร้าง (Create)</option>
+                                <option value="update">แก้ไข (Update)</option>
+                                <option value="delete">ลบ (Delete)</option>
+                                <option value="export">ส่งออก (Export)</option>
+                                <option value="import">นำเข้า (Import)</option>
+                                <option value="approve">อนุมัติ (Approve)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">รหัสสิทธิ์</label>
+                            <input type="text" class="form-control" name="permissioncode" id="editPermissionCode">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">โมดูลหลัก</label>
+                            <select class="form-select" name="moduleid" id="editModuleId">
+                                <option value="">เลือกโมดูล</option>
+                                @foreach (var module in modules ?? new List<lottoly_pound.Models.SysModule>())
+                                {
+                                    <option value="@module.id">@module.moduledisplayname</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">โมดูลย่อย</label>
+                            <select class="form-select" name="childmoduleid" id="editChildModuleId">
+                                <option value="">เลือกโมดูลย่อย</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="isactive" id="editPermissionIsActive">
+                            <label class="form-check-label" for="editPermissionIsActive">ใช้งาน</label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">หมายเหตุ</label>
+                        <textarea class="form-control" name="remark" id="editPermissionRemark" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="submit" class="btn btn-primary">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        const childModules = @Html.Raw(Json.Serialize(childModules));
+
+        // Filter child modules by module / 根据模块过滤子模块
+        function filterChildModules(moduleId, targetSelectId) {
+            const select = document.getElementById(targetSelectId);
+            select.innerHTML = '<option value="">เลือกโมดูลย่อย</option>';
+            
+            if (moduleId) {
+                childModules.filter(cm => cm.moduleid == moduleId).forEach(cm => {
+                    const option = document.createElement('option');
+                    option.value = cm.id;
+                    option.textContent = cm.childmoduledisplayname || cm.childmodulename;
+                    select.appendChild(option);
+                });
+            }
+        }
+
+        document.getElementById('createModuleId')?.addEventListener('change', function() {
+            filterChildModules(this.value, 'createChildModuleId');
+        });
+
+        document.getElementById('editModuleId')?.addEventListener('change', function() {
+            filterChildModules(this.value, 'editChildModuleId');
+        });
+
+        // สร้างสิทธิ์ / 创建权限
+        document.getElementById('createPermissionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            if (!formData.get('moduleid')) formData.set('moduleid', '');
+            if (!formData.get('childmoduleid')) formData.set('childmoduleid', '');
+
+            try {
+                const response = await fetch('@Url.Action("Create", "PermissionManagement")', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'สำเร็จ',
+                        text: result.message,
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => location.reload());
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'เกิดข้อผิดพลาด',
+                        text: result.message
+                    });
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เกิดข้อผิดพลาด',
+                    text: 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้'
+                });
+            }
+        });
+
+        // แก้ไขสิทธิ์ / 编辑权限
+        document.querySelectorAll('.edit-permission').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const modal = new bootstrap.Modal(document.getElementById('editPermissionModal'));
+                document.getElementById('editPermissionId').value = this.dataset.id;
+                document.getElementById('editPermissionName').value = this.dataset.permissionname;
+                document.getElementById('editPermissionDisplayName').value = this.dataset.permissiondisplayname || '';
+                document.getElementById('editPermissionType').value = this.dataset.permissiontype;
+                document.getElementById('editPermissionCode').value = this.dataset.permissioncode || '';
+                document.getElementById('editModuleId').value = this.dataset.moduleid || '';
+                filterChildModules(this.dataset.moduleid, 'editChildModuleId');
+                setTimeout(() => {
+                    document.getElementById('editChildModuleId').value = this.dataset.childmoduleid || '';
+                }, 100);
+                document.getElementById('editPermissionIsActive').checked = this.dataset.isactive === 'True';
+                document.getElementById('editPermissionRemark').value = this.dataset.remark || '';
+                modal.show();
+            });
+        });
+
+        document.getElementById('editPermissionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const id = formData.get('id');
+            if (!formData.get('moduleid')) formData.set('moduleid', '');
+            if (!formData.get('childmoduleid')) formData.set('childmoduleid', '');
+
+            try {
+                const response = await fetch(`@Url.Action("Edit", "PermissionManagement")/${id}`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'สำเร็จ',
+                        text: result.message,
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => location.reload());
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'เกิดข้อผิดพลาด',
+                        text: result.message
+                    });
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เกิดข้อผิดพลาด',
+                    text: 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้'
+                });
+            }
+        });
+
+        // ลบสิทธิ์ / 删除权限
+        document.querySelectorAll('.delete-permission').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const id = this.dataset.id;
+                const permissionName = this.dataset.permissionname;
+
+                const result = await Swal.fire({
+                    title: 'ยืนยันการลบ',
+                    html: `คุณต้องการลบสิทธิ์ <strong>${permissionName}</strong> หรือไม่?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'ลบ',
+                    cancelButtonText: 'ยกเลิก'
+                });
+
+                if (result.isConfirmed) {
+                    try {
+                        const formData = new FormData();
+                        formData.append('id', id);
+                        formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+
+                        const response = await fetch('@Url.Action("Delete", "PermissionManagement")', {
+                            method: 'POST',
+                            body: formData
+                        });
+
+                        const data = await response.json();
+                        if (data.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'สำเร็จ',
+                                text: data.message,
+                                timer: 1500,
+                                showConfirmButton: false
+                            }).then(() => location.reload());
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'เกิดข้อผิดพลาด',
+                                text: data.message
+                            });
+                        }
+                    } catch (error) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'เกิดข้อผิดพลาด',
+                            text: 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้'
+                        });
+                    }
+                }
+            });
+        });
+    </script>
+}
+

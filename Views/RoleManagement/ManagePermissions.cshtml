@@ -1,0 +1,154 @@
+@model lottoly_pound.Models.SysRole
+@using lottoly_pound.Controllers
+@{
+    ViewData["Title"] = "จัดการสิทธิ์บทบาท";
+    var role = ViewBag.Role as lottoly_pound.Models.SysRole;
+    var modulePermissions = ViewBag.ModulePermissions as List<ModulePermissionViewModel> ?? new List<ModulePermissionViewModel>();
+    var isAdmin = role?.rolename == "admin";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-shield-check me-2"></i>จัดการสิทธิ์: @role?.roledisplayname</h2>
+    <a href="@Url.Action("Index")" class="btn btn-secondary">
+        <i class="bi bi-arrow-left me-2"></i>กลับ
+    </a>
+</div>
+
+@if (isAdmin)
+{
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>
+        <strong>บทบาท "ผู้ดูแลระบบ" (admin)</strong> มีสิทธิ์ทุกอย่างโดยอัตโนมัติ ไม่ต้องกำหนดสิทธิ์
+    </div>
+}
+
+<div class="card">
+    <div class="card-body">
+        <form id="permissionsForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="roleId" value="@role?.id">
+            
+            @if (isAdmin)
+            {
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-shield-check" style="font-size: 3rem;"></i>
+                    <p class="mt-3">บทบาทนี้มีสิทธิ์ทุกอย่างโดยอัตโนมัติ</p>
+                </div>
+            }
+            else
+            {
+                <div id="permissionsContainer">
+                    @foreach (var module in modulePermissions)
+                    {
+                        <div class="module-section mb-4">
+                            <h5 class="border-bottom pb-2 mb-3">
+                                <i class="bi bi-folder me-2"></i>@module.Name
+                            </h5>
+                            
+                            @foreach (var childModule in module.ChildModules)
+                            {
+                                <div class="child-module-section mb-3 ms-4">
+                                    <h6 class="text-primary mb-2">
+                                        <i class="bi bi-file-earmark me-2"></i>@childModule.Name
+                                    </h6>
+                                    <div class="row">
+                                        @foreach (var permission in childModule.Permissions)
+                                        {
+                                            var badgeClass = permission.Type switch
+                                            {
+                                                "view" => "bg-info",
+                                                "create" => "bg-success",
+                                                "update" => "bg-warning",
+                                                "delete" => "bg-danger",
+                                                _ => "bg-secondary"
+                                            };
+                                            
+                                            <div class="col-md-6 col-lg-3 mb-2">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" 
+                                                           name="permissionIds" value="@permission.Id" 
+                                                           id="permission_@permission.Id"
+                                                           @(permission.HasPermission ? "checked" : "")>
+                                                    <label class="form-check-label" for="permission_@permission.Id">
+                                                        <span class="badge @badgeClass me-1">@permission.Type</span>
+                                                        @permission.Name
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+                
+                @if (!modulePermissions.Any())
+                {
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                        <p class="mt-3">ยังไม่มีโมดูลในระบบ</p>
+                    </div>
+                }
+            }
+            
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary" @(isAdmin ? "disabled" : "")>
+                    <i class="bi bi-save me-2"></i>บันทึก
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.getElementById('permissionsForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const roleId = document.getElementById('roleId').value;
+            const checkboxes = document.querySelectorAll('input[name="permissionIds"]:checked');
+            const permissionIds = Array.from(checkboxes).map(cb => parseInt(cb.value));
+
+            const formData = new FormData();
+            formData.append('roleId', roleId);
+            formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+            permissionIds.forEach(id => {
+                formData.append('permissionIds', id);
+            });
+
+            try {
+                const response = await fetch('@Url.Action("SaveRolePermissions", "RoleManagement")', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'สำเร็จ',
+                        text: result.message,
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => {
+                        window.location.href = '@Url.Action("Index", "RoleManagement")';
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'เกิดข้อผิดพลาด',
+                        text: result.message
+                    });
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เกิดข้อผิดพลาด',
+                    text: 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้'
+                });
+            }
+        });
+    </script>
+}

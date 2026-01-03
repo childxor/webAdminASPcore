@@ -1,0 +1,80 @@
+﻿@{
+    ViewData["Title"] = "หน้าแรก";
+    var currentUser = ViewData["CurrentUser"] as lottoly_pound.Models.SysUser;
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h3 class="card-title mb-4">
+                    <i class="bi bi-house-door-fill text-primary me-2"></i>ยินดีต้อนรับ
+                </h3>
+                <p class="lead">สวัสดี, <strong>@(currentUser?.fullname ?? currentUser?.username ?? "ผู้ใช้")</strong></p>
+                <p class="text-muted">ยินดีต้อนรับสู่ระบบล็อตเตอรี่</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="card-title">ผู้ใช้</h5>
+                        <h2 class="mb-0">@(currentUser?.username ?? "-")</h2>
+                    </div>
+                    <i class="bi bi-person-circle" style="font-size: 3rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card text-white" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="card-title">อีเมล</h5>
+                        <h6 class="mb-0">@(currentUser?.email ?? "-")</h6>
+                    </div>
+                    <i class="bi bi-envelope" style="font-size: 3rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card text-white" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="card-title">เข้าสู่ระบบล่าสุด</h5>
+                        <h6 class="mb-0">@(currentUser?.lastlogindate?.ToString("dd/MM/yyyy HH:mm") ?? "-")</h6>
+                    </div>
+                    <i class="bi bi-clock-history" style="font-size: 3rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Welcome message / 欢迎消息
+        document.addEventListener('DOMContentLoaded', function() {
+            @if (TempData["LoginSuccess"] != null)
+            {
+                <text>
+                Swal.fire({
+                    icon: 'success',
+                    title: 'ยินดีต้อนรับ',
+                    text: 'เข้าสู่ระบบสำเร็จ',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+                </text>
+            }
+        });
+    </script>
+}

@@ -1,0 +1,671 @@
+@model List<lottoly_pound.Models.SysModule>
+@using lottoly_pound.Models
+@{
+    ViewData["Title"] = "จัดการโมดูล";
+    var canCreate = ViewBag.CanCreate as bool? ?? false;
+    var canUpdate = ViewBag.CanUpdate as bool? ?? false;
+    var canDelete = ViewBag.CanDelete as bool? ?? false;
+    var childModules = ViewBag.ChildModules as List<SysChildModule> ?? new List<SysChildModule>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-folder-fill me-2"></i>จัดการโมดูล</h2>
+    @if (canCreate)
+    {
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createModuleModal">
+            <i class="bi bi-plus-circle me-2"></i>เพิ่มโมดูล
+        </button>
+    }
+</div>
+
+@foreach (var module in Model)
+{
+    var moduleChildModules = childModules.Where(cm => cm.moduleid == module.id).OrderBy(cm => cm.displayorder).ToList();
+    
+    <div class="card mb-3">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-0">
+                    <i class="bi @module.moduleicon me-2"></i>
+                    @(module.moduledisplayname ?? module.modulename)
+                    <small class="text-muted">(@module.modulename)</small>
+                </h5>
+            </div>
+            <div>
+                @if (canUpdate)
+                {
+                    <button type="button" class="btn btn-sm btn-warning text-white edit-module" 
+                            data-id="@module.id" data-modulename="@module.modulename"
+                            data-moduledisplayname="@module.moduledisplayname"
+                            data-moduleicon="@module.moduleicon"
+                            data-moduleurl="@module.moduleurl"
+                            data-displayorder="@module.displayorder"
+                            data-isactive="@module.isactive"
+                            data-remark="@module.remark">
+                        <i class="bi bi-pencil"></i> แก้ไข
+                    </button>
+                }
+                @if (canDelete)
+                {
+                    <button type="button" class="btn btn-sm btn-danger delete-module" 
+                            data-id="@module.id" data-modulename="@module.modulename">
+                        <i class="bi bi-trash"></i> ลบ
+                    </button>
+                }
+                @if (canCreate)
+                {
+                    <button type="button" class="btn btn-sm btn-success create-child-module" 
+                            data-moduleid="@module.id" data-modulename="@module.modulename">
+                        <i class="bi bi-plus-circle"></i> เพิ่มโมดูลย่อย
+                    </button>
+                }
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row mb-2">
+                <div class="col-md-3"><strong>URL:</strong> @(module.moduleurl ?? "-")</div>
+                <div class="col-md-2"><strong>ลำดับ:</strong> @module.displayorder</div>
+                <div class="col-md-2">
+                    <strong>สถานะ:</strong>
+                    @if (module.isactive)
+                    {
+                        <span class="badge bg-success">ใช้งาน</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">ปิดใช้งาน</span>
+                    }
+                </div>
+            </div>
+            
+            @if (moduleChildModules.Any())
+            {
+                <h6 class="mt-3 mb-2"><i class="bi bi-list-ul me-2"></i>โมดูลย่อย (@moduleChildModules.Count)</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-secondary">
+                            <tr>
+                                <th>ชื่อโมดูลย่อย</th>
+                                <th>ชื่อแสดง</th>
+                                <th>ไอคอน</th>
+                                <th>URL</th>
+                                <th>ลำดับ</th>
+                                <th>สถานะ</th>
+                                <th>จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var childModule in moduleChildModules)
+                            {
+                                <tr>
+                                    <td>@childModule.childmodulename</td>
+                                    <td>@(childModule.childmoduledisplayname ?? "-")</td>
+                                    <td><i class="bi @childModule.childmoduleicon"></i> @childModule.childmoduleicon</td>
+                                    <td>@(childModule.childmoduleurl ?? "-")</td>
+                                    <td>@childModule.displayorder</td>
+                                    <td>
+                                        @if (childModule.isactive)
+                                        {
+                                            <span class="badge bg-success">ใช้งาน</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">ปิดใช้งาน</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (canUpdate)
+                                        {
+                                            <button type="button" class="btn btn-sm btn-warning text-white edit-child-module" 
+                                                    data-id="@childModule.id" data-moduleid="@childModule.moduleid"
+                                                    data-childmodulename="@childModule.childmodulename"
+                                                    data-childmoduledisplayname="@childModule.childmoduledisplayname"
+                                                    data-childmoduleicon="@childModule.childmoduleicon"
+                                                    data-childmoduleurl="@childModule.childmoduleurl"
+                                                    data-displayorder="@childModule.displayorder"
+                                                    data-isactive="@childModule.isactive"
+                                                    data-remark="@childModule.remark">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                        }
+                                        @if (canDelete)
+                                        {
+                                            <button type="button" class="btn btn-sm btn-danger delete-child-module" 
+                                                    data-id="@childModule.id" data-childmodulename="@childModule.childmodulename">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0"><i class="bi bi-info-circle me-2"></i>ยังไม่มีโมดูลย่อย</p>
+            }
+        </div>
+    </div>
+}
+
+<!-- Modal สร้างโมดูล / 创建模块模态框 -->
+<div class="modal fade" id="createModuleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-folder-plus me-2"></i>เพิ่มโมดูล</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="createModuleForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">ชื่อโมดูล <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="modulename" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ชื่อแสดง</label>
+                        <input type="text" class="form-control" name="moduledisplayname">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ไอคอน (Bootstrap Icons)</label>
+                        <input type="text" class="form-control" name="moduleicon" placeholder="bi-folder" value="bi-folder">
+                        <small class="text-muted">ตัวอย่าง: bi-folder, bi-gear, bi-house</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">URL</label>
+                        <input type="text" class="form-control" name="moduleurl" placeholder="/ModuleName">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ลำดับการแสดง</label>
+                        <input type="number" class="form-control" name="displayorder" value="0" min="0">
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="isactive" id="createModuleIsActive" checked>
+                            <label class="form-check-label" for="createModuleIsActive">ใช้งาน</label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">หมายเหตุ</label>
+                        <textarea class="form-control" name="remark" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="submit" class="btn btn-primary">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal แก้ไขโมดูล / 编辑模块模态框 -->
+<div class="modal fade" id="editModuleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>แก้ไขโมดูล</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editModuleForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="editModuleId">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">ชื่อโมดูล <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="modulename" id="editModuleName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ชื่อแสดง</label>
+                        <input type="text" class="form-control" name="moduledisplayname" id="editModuleDisplayName">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ไอคอน (Bootstrap Icons)</label>
+                        <input type="text" class="form-control" name="moduleicon" id="editModuleIcon" placeholder="bi-folder">
+                        <small class="text-muted">ตัวอย่าง: bi-folder, bi-gear, bi-house</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">URL</label>
+                        <input type="text" class="form-control" name="moduleurl" id="editModuleUrl" placeholder="/ModuleName">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ลำดับการแสดง</label>
+                        <input type="number" class="form-control" name="displayorder" id="editDisplayOrder" min="0">
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="isactive" id="editModuleIsActive">
+                            <label class="form-check-label" for="editModuleIsActive">ใช้งาน</label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">หมายเหตุ</label>
+                        <textarea class="form-control" name="remark" id="editModuleRemark" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="submit" class="btn btn-primary">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal สร้างโมดูลย่อย / 创建子模块模态框 -->
+<div class="modal fade" id="createChildModuleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-file-earmark-plus me-2"></i>เพิ่มโมดูลย่อย</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="createChildModuleForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="moduleid" id="createChildModuleModuleId">
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <strong>โมดูล:</strong> <span id="createChildModuleModuleName"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ชื่อโมดูลย่อย <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="childmodulename" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ชื่อแสดง</label>
+                        <input type="text" class="form-control" name="childmoduledisplayname">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ไอคอน (Bootstrap Icons)</label>
+                        <input type="text" class="form-control" name="childmoduleicon" placeholder="bi-file-earmark" value="bi-file-earmark">
+                        <small class="text-muted">ตัวอย่าง: bi-file-earmark, bi-file-text, bi-list</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">URL</label>
+                        <input type="text" class="form-control" name="childmoduleurl" placeholder="/ChildModuleName">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ลำดับการแสดง</label>
+                        <input type="number" class="form-control" name="displayorder" value="0" min="0">
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="isactive" id="createChildModuleIsActive" checked>
+                            <label class="form-check-label" for="createChildModuleIsActive">ใช้งาน</label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">หมายเหตุ</label>
+                        <textarea class="form-control" name="remark" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="submit" class="btn btn-primary">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal แก้ไขโมดูลย่อย / 编辑子模块模态框 -->
+<div class="modal fade" id="editChildModuleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>แก้ไขโมดูลย่อย</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editChildModuleForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="editChildModuleId">
+                <input type="hidden" name="moduleid" id="editChildModuleModuleId">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">ชื่อโมดูลย่อย <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="childmodulename" id="editChildModuleName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ชื่อแสดง</label>
+                        <input type="text" class="form-control" name="childmoduledisplayname" id="editChildModuleDisplayName">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ไอคอน (Bootstrap Icons)</label>
+                        <input type="text" class="form-control" name="childmoduleicon" id="editChildModuleIcon" placeholder="bi-file-earmark">
+                        <small class="text-muted">ตัวอย่าง: bi-file-earmark, bi-file-text, bi-list</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">URL</label>
+                        <input type="text" class="form-control" name="childmoduleurl" id="editChildModuleUrl" placeholder="/ChildModuleName">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ลำดับการแสดง</label>
+                        <input type="number" class="form-control" name="displayorder" id="editChildDisplayOrder" min="0">
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="isactive" id="editChildModuleIsActive">
+                            <label class="form-check-label" for="editChildModuleIsActive">ใช้งาน</label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">หมายเหตุ</label>
+                        <textarea class="form-control" name="remark" id="editChildModuleRemark" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="submit" class="btn btn-primary">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // สร้างโมดูล / 创建模块
+        document.getElementById('createModuleForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            formData.set('isactive', document.getElementById('createModuleIsActive').checked ? 'true' : 'false');
+
+            try {
+                const response = await fetch('@Url.Action("Create", "ModuleManagement")', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'สำเร็จ',
+                        text: result.message,
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => location.reload());
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'เกิดข้อผิดพลาด',
+                        text: result.message
+                    });
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เกิดข้อผิดพลาด',
+                    text: 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้'
+                });
+            }
+        });
+
+        // แก้ไขโมดูล / 编辑模块
+        document.querySelectorAll('.edit-module').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const modal = new bootstrap.Modal(document.getElementById('editModuleModal'));
+                document.getElementById('editModuleId').value = this.dataset.id;
+                document.getElementById('editModuleName').value = this.dataset.modulename;
+                document.getElementById('editModuleDisplayName').value = this.dataset.moduledisplayname || '';
+                document.getElementById('editModuleIcon').value = this.dataset.moduleicon || 'bi-folder';
+                document.getElementById('editModuleUrl').value = this.dataset.moduleurl || '';
+                document.getElementById('editDisplayOrder').value = this.dataset.displayorder || '0';
+                document.getElementById('editModuleIsActive').checked = this.dataset.isactive === 'True';
+                document.getElementById('editModuleRemark').value = this.dataset.remark || '';
+                modal.show();
+            });
+        });
+
+        document.getElementById('editModuleForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const id = formData.get('id');
+            formData.set('isactive', document.getElementById('editModuleIsActive').checked ? 'true' : 'false');
+
+            try {
+                const response = await fetch(`@Url.Action("Edit", "ModuleManagement")/${id}`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'สำเร็จ',
+                        text: result.message,
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => location.reload());
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'เกิดข้อผิดพลาด',
+                        text: result.message
+                    });
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เกิดข้อผิดพลาด',
+                    text: 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้'
+                });
+            }
+        });
+
+        // ลบโมดูล / 删除模块
+        document.querySelectorAll('.delete-module').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const id = this.dataset.id;
+                const moduleName = this.dataset.modulename;
+
+                const result = await Swal.fire({
+                    title: 'ยืนยันการลบ',
+                    html: `คุณต้องการลบโมดูล <strong>${moduleName}</strong> หรือไม่?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'ลบ',
+                    cancelButtonText: 'ยกเลิก'
+                });
+
+                if (result.isConfirmed) {
+                    try {
+                        const formData = new FormData();
+                        formData.append('id', id);
+                        formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+
+                        const response = await fetch('@Url.Action("Delete", "ModuleManagement")', {
+                            method: 'POST',
+                            body: formData
+                        });
+
+                        const data = await response.json();
+                        if (data.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'สำเร็จ',
+                                text: data.message,
+                                timer: 1500,
+                                showConfirmButton: false
+                            }).then(() => location.reload());
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'เกิดข้อผิดพลาด',
+                                text: data.message
+                            });
+                        }
+                    } catch (error) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'เกิดข้อผิดพลาด',
+                            text: 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้'
+                        });
+                    }
+                }
+            });
+        });
+
+        // สร้างโมดูลย่อย / 创建子模块
+        document.querySelectorAll('.create-child-module').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const modal = new bootstrap.Modal(document.getElementById('createChildModuleModal'));
+                document.getElementById('createChildModuleModuleId').value = this.dataset.moduleid;
+                document.getElementById('createChildModuleModuleName').textContent = this.dataset.modulename;
+                modal.show();
+            });
+        });
+
+        document.getElementById('createChildModuleForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            formData.set('isactive', document.getElementById('createChildModuleIsActive').checked ? 'true' : 'false');
+
+            try {
+                const response = await fetch('@Url.Action("CreateChildModule", "ModuleManagement")', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'สำเร็จ',
+                        text: result.message,
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => location.reload());
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'เกิดข้อผิดพลาด',
+                        text: result.message
+                    });
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เกิดข้อผิดพลาด',
+                    text: 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้'
+                });
+            }
+        });
+
+        // แก้ไขโมดูลย่อย / 编辑子模块
+        document.querySelectorAll('.edit-child-module').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const modal = new bootstrap.Modal(document.getElementById('editChildModuleModal'));
+                document.getElementById('editChildModuleId').value = this.dataset.id;
+                document.getElementById('editChildModuleModuleId').value = this.dataset.moduleid;
+                document.getElementById('editChildModuleName').value = this.dataset.childmodulename;
+                document.getElementById('editChildModuleDisplayName').value = this.dataset.childmoduledisplayname || '';
+                document.getElementById('editChildModuleIcon').value = this.dataset.childmoduleicon || 'bi-file-earmark';
+                document.getElementById('editChildModuleUrl').value = this.dataset.childmoduleurl || '';
+                document.getElementById('editChildDisplayOrder').value = this.dataset.displayorder || '0';
+                document.getElementById('editChildModuleIsActive').checked = this.dataset.isactive === 'True';
+                document.getElementById('editChildModuleRemark').value = this.dataset.remark || '';
+                modal.show();
+            });
+        });
+
+        document.getElementById('editChildModuleForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const id = formData.get('id');
+            formData.set('isactive', document.getElementById('editChildModuleIsActive').checked ? 'true' : 'false');
+
+            try {
+                const response = await fetch(`@Url.Action("EditChildModule", "ModuleManagement")/${id}`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'สำเร็จ',
+                        text: result.message,
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => location.reload());
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'เกิดข้อผิดพลาด',
+                        text: result.message
+                    });
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เกิดข้อผิดพลาด',
+                    text: 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้'
+                });
+            }
+        });
+
+        // ลบโมดูลย่อย / 删除子模块
+        document.querySelectorAll('.delete-child-module').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const id = this.dataset.id;
+                const childModuleName = this.dataset.childmodulename;
+
+                const result = await Swal.fire({
+                    title: 'ยืนยันการลบ',
+                    html: `คุณต้องการลบโมดูลย่อย <strong>${childModuleName}</strong> หรือไม่?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'ลบ',
+                    cancelButtonText: 'ยกเลิก'
+                });
+
+                if (result.isConfirmed) {
+                    try {
+                        const formData = new FormData();
+                        formData.append('id', id);
+                        formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+
+                        const response = await fetch('@Url.Action("DeleteChildModule", "ModuleManagement")', {
+                            method: 'POST',
+                            body: formData
+                        });
+
+                        const data = await response.json();
+                        if (data.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'สำเร็จ',
+                                text: data.message,
+                                timer: 1500,
+                                showConfirmButton: false
+                            }).then(() => location.reload());
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'เกิดข้อผิดพลาด',
+                                text: data.message
+                            });
+                        }
+                    } catch (error) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'เกิดข้อผิดพลาด',
+                            text: 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้'
+                        });
+                    }
+                }
+            });
+        });
+    </script>
+}

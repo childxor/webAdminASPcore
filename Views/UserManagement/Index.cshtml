@@ -1,0 +1,479 @@
+@model List<lottoly_pound.Models.SysUser>
+@using lottoly_pound.Models
+@{
+    ViewData["Title"] = "จัดการผู้ใช้";
+    var roles = ViewBag.Roles as List<SysRole> ?? new List<SysRole>();
+    var canCreate = ViewBag.CanCreate as bool? ?? false;
+    var canUpdate = ViewBag.CanUpdate as bool? ?? false;
+    var canDelete = ViewBag.CanDelete as bool? ?? false;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-people-fill me-2"></i>จัดการผู้ใช้</h2>
+    @if (canCreate)
+    {
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createUserModal">
+            <i class="bi bi-plus-circle me-2"></i>เพิ่มผู้ใช้
+        </button>
+    }
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover" id="userTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>ลำดับ</th>
+                        <th>ชื่อผู้ใช้</th>
+                        <th>ชื่อ-นามสกุล</th>
+                        <th>อีเมล</th>
+                        <th>เบอร์โทร</th>
+                        <th>สถานะ</th>
+                        <th>บทบาท</th>
+                        <th>เข้าสู่ระบบล่าสุด</th>
+                        <th>จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.Count; i++)
+                    {
+                        var user = Model[i];
+                        <tr>
+                            <td>@(i + 1)</td>
+                            <td>@user.username</td>
+                            <td>@(user.fullname ?? "-")</td>
+                            <td>@(user.email ?? "-")</td>
+                            <td>@(user.phone ?? "-")</td>
+                            <td>
+                                @if (user.isactive)
+                                {
+                                    <span class="badge bg-success">ใช้งาน</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">ปิดใช้งาน</span>
+                                }
+                            </td>
+                            <td>
+                                @if (canUpdate)
+                                {
+                                    <button type="button" class="btn btn-sm btn-info text-white manage-roles" 
+                                            data-id="@user.id" data-username="@user.username" title="จัดการบทบาท">
+                                        <i class="bi bi-person-badge"></i>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td>@(user.lastlogindate?.ToString("dd/MM/yyyy HH:mm") ?? "-")</td>
+                            <td>
+                                @if (canUpdate)
+                                {
+                                    <button type="button" class="btn btn-sm btn-warning text-white edit-user" 
+                                            data-id="@user.id" data-username="@user.username" 
+                                            data-fullname="@user.fullname" data-email="@user.email" 
+                                            data-phone="@user.phone" data-isactive="@user.isactive" 
+                                            data-remark="@user.remark">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                }
+                                @if (canDelete)
+                                {
+                                    <button type="button" class="btn btn-sm btn-danger delete-user" data-id="@user.id" data-username="@user.username">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                }
+                                @if (!canUpdate && !canDelete)
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal สร้างผู้ใช้ / 创建用户模态框 -->
+<div class="modal fade" id="createUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-person-plus me-2"></i>เพิ่มผู้ใช้</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="createUserForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">ชื่อผู้ใช้ <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">รหัสผ่าน <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" name="password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ชื่อ-นามสกุล</label>
+                        <input type="text" class="form-control" name="fullname">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">อีเมล</label>
+                        <input type="email" class="form-control" name="email">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">เบอร์โทร</label>
+                        <input type="text" class="form-control" name="phone">
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="isactive" id="createIsActive" checked>
+                            <label class="form-check-label" for="createIsActive">ใช้งาน</label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">หมายเหตุ</label>
+                        <textarea class="form-control" name="remark" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="submit" class="btn btn-primary">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal แก้ไขผู้ใช้ / 编辑用户模态框 -->
+<div class="modal fade" id="editUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>แก้ไขผู้ใช้</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editUserForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="editUserId">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">ชื่อผู้ใช้ <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="username" id="editUsername" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">รหัสผ่าน (เว้นว่างไว้ถ้าไม่ต้องการเปลี่ยน)</label>
+                        <input type="password" class="form-control" name="password" id="editPassword">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ชื่อ-นามสกุล</label>
+                        <input type="text" class="form-control" name="fullname" id="editFullname">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">อีเมล</label>
+                        <input type="email" class="form-control" name="email" id="editEmail">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">เบอร์โทร</label>
+                        <input type="text" class="form-control" name="phone" id="editPhone">
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="isactive" id="editIsActive">
+                            <label class="form-check-label" for="editIsActive">ใช้งาน</label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">หมายเหตุ</label>
+                        <textarea class="form-control" name="remark" id="editRemark" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="submit" class="btn btn-primary">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // สร้างผู้ใช้ / 创建用户
+        document.getElementById('createUserForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            // แปลง checkbox เป็น string / 将复选框转换为字符串
+            formData.set('isactive', document.getElementById('createIsActive').checked ? 'true' : 'false');
+
+            try {
+                const response = await fetch('@Url.Action("Create", "UserManagement")', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'สำเร็จ',
+                        text: result.message,
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => location.reload());
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'เกิดข้อผิดพลาด',
+                        text: result.message
+                    });
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เกิดข้อผิดพลาด',
+                    text: 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้'
+                });
+            }
+        });
+
+        // แก้ไขผู้ใช้ / 编辑用户
+        document.querySelectorAll('.edit-user').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const modal = new bootstrap.Modal(document.getElementById('editUserModal'));
+                document.getElementById('editUserId').value = this.dataset.id;
+                document.getElementById('editUsername').value = this.dataset.username;
+                document.getElementById('editFullname').value = this.dataset.fullname || '';
+                document.getElementById('editEmail').value = this.dataset.email || '';
+                document.getElementById('editPhone').value = this.dataset.phone || '';
+                document.getElementById('editIsActive').checked = this.dataset.isactive === 'True';
+                document.getElementById('editRemark').value = this.dataset.remark || '';
+                document.getElementById('editPassword').value = '';
+                modal.show();
+            });
+        });
+
+        document.getElementById('editUserForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const id = formData.get('id');
+            
+            // แปลง checkbox เป็น string / 将复选框转换为字符串
+            formData.set('isactive', document.getElementById('editIsActive').checked ? 'true' : 'false');
+
+            try {
+                const response = await fetch(`@Url.Action("Edit", "UserManagement")/${id}`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'สำเร็จ',
+                        text: result.message,
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => location.reload());
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'เกิดข้อผิดพลาด',
+                        text: result.message
+                    });
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เกิดข้อผิดพลาด',
+                    text: 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้'
+                });
+            }
+        });
+
+        // ลบผู้ใช้ / 删除用户
+        document.querySelectorAll('.delete-user').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const id = this.dataset.id;
+                const username = this.dataset.username;
+
+                const result = await Swal.fire({
+                    title: 'ยืนยันการลบ',
+                    html: `คุณต้องการลบผู้ใช้ <strong>${username}</strong> หรือไม่?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'ลบ',
+                    cancelButtonText: 'ยกเลิก'
+                });
+
+                if (result.isConfirmed) {
+                    try {
+                        const formData = new FormData();
+                        formData.append('id', id);
+                        formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+
+                        const response = await fetch('@Url.Action("Delete", "UserManagement")', {
+                            method: 'POST',
+                            body: formData
+                        });
+
+                        const data = await response.json();
+                        if (data.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'สำเร็จ',
+                                text: data.message,
+                                timer: 1500,
+                                showConfirmButton: false
+                            }).then(() => location.reload());
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'เกิดข้อผิดพลาด',
+                                text: data.message
+                            });
+                        }
+                    } catch (error) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'เกิดข้อผิดพลาด',
+                            text: 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้'
+                        });
+                    }
+                }
+            });
+        });
+
+        // จัดการบทบาท / 管理角色
+        document.querySelectorAll('.manage-roles').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const userId = this.dataset.id;
+                const username = this.dataset.username;
+                const modal = new bootstrap.Modal(document.getElementById('manageRolesModal'));
+                
+                document.getElementById('manageRolesUserId').value = userId;
+                document.getElementById('manageRolesUsername').textContent = username;
+
+                // ดึงบทบาทปัจจุบัน / 获取当前角色
+                try {
+                    const response = await fetch(`@Url.Action("GetUserRoles", "UserManagement")?userId=${userId}`);
+                    const roleIds = await response.json();
+                    
+                    // ตั้งค่า checkbox / 设置复选框
+                    document.querySelectorAll('input[name="roleIds"]').forEach(cb => {
+                        cb.checked = roleIds.includes(parseInt(cb.value));
+                    });
+                } catch (error) {
+                    console.error('Error loading user roles:', error);
+                }
+
+                modal.show();
+            });
+        });
+
+        // บันทึกบทบาท / 保存角色
+        document.getElementById('manageRolesForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const userId = parseInt(document.getElementById('manageRolesUserId').value);
+            const checkboxes = document.querySelectorAll('input[name="roleIds"]:checked');
+            const roleIds = Array.from(checkboxes).map(cb => parseInt(cb.value));
+
+            const formData = new FormData();
+            formData.append('userId', userId);
+            formData.append('__RequestVerificationToken', document.querySelector('#manageRolesForm input[name="__RequestVerificationToken"]').value);
+            roleIds.forEach(id => {
+                formData.append('roleIds', id);
+            });
+
+            try {
+                const response = await fetch('@Url.Action("SaveUserRoles", "UserManagement")', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'สำเร็จ',
+                        text: result.message,
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => {
+                        bootstrap.Modal.getInstance(document.getElementById('manageRolesModal')).hide();
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'เกิดข้อผิดพลาด',
+                        text: result.message
+                    });
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เกิดข้อผิดพลาด',
+                    text: 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้'
+                });
+            }
+        });
+    </script>
+}
+
+<!-- Modal จัดการบทบาท / 管理角色模态框 -->
+<div class="modal fade" id="manageRolesModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-person-badge me-2"></i>จัดการบทบาท: <span id="manageRolesUsername"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="manageRolesForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="manageRolesUserId">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        @if (roles != null && roles.Any())
+                        {
+                            @foreach (var role in roles)
+                            {
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" 
+                                           name="roleIds" value="@role.id" 
+                                           id="role_@role.id">
+                                    <label class="form-check-label" for="role_@role.id">
+                                        <strong>@(role.roledisplayname ?? role.rolename)</strong>
+                                        @if (!string.IsNullOrEmpty(role.description))
+                                        {
+                                            <br><small class="text-muted">@role.description</small>
+                                        }
+                                    </label>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="text-muted">ไม่มีบทบาทในระบบ</p>
+                        }
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="submit" class="btn btn-primary">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+

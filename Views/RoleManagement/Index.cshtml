@@ -1,0 +1,308 @@
+@model List<lottoly_pound.Models.SysRole>
+@{
+    ViewData["Title"] = "จัดการบทบาท";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-person-badge me-2"></i>จัดการบทบาท</h2>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createRoleModal">
+        <i class="bi bi-plus-circle me-2"></i>เพิ่มบทบาท
+    </button>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>ลำดับ</th>
+                        <th>ชื่อบทบาท</th>
+                        <th>ชื่อแสดง</th>
+                        <th>คำอธิบาย</th>
+                        <th>สถานะ</th>
+                        <th>จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.Count; i++)
+                    {
+                        var role = Model[i];
+                        <tr>
+                            <td>@(i + 1)</td>
+                            <td>@role.rolename</td>
+                            <td>@(role.roledisplayname ?? "-")</td>
+                            <td>@(role.description ?? "-")</td>
+                            <td>
+                                @if (role.isactive)
+                                {
+                                    <span class="badge bg-success">ใช้งาน</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">ปิดใช้งาน</span>
+                                }
+                            </td>
+                            <td>
+                                <a href="@Url.Action("ManagePermissions", new { id = role.id })" 
+                                   class="btn btn-sm btn-info text-white" title="จัดการสิทธิ์">
+                                    <i class="bi bi-shield-check"></i>
+                                </a>
+                                <a href="@Url.Action("ManageUsers", new { id = role.id })" 
+                                   class="btn btn-sm btn-secondary text-white" title="จัดการผู้ใช้">
+                                    <i class="bi bi-people"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-warning text-white edit-role" 
+                                        data-id="@role.id" data-rolename="@role.rolename"
+                                        data-roledisplayname="@role.roledisplayname"
+                                        data-description="@role.description"
+                                        data-isactive="@role.isactive"
+                                        data-remark="@role.remark">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-danger delete-role" 
+                                        data-id="@role.id" data-rolename="@role.rolename">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal สร้างบทบาท / 创建角色模态框 -->
+<div class="modal fade" id="createRoleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-person-badge me-2"></i>เพิ่มบทบาท</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="createRoleForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">ชื่อบทบาท <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="rolename" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ชื่อแสดง</label>
+                        <input type="text" class="form-control" name="roledisplayname">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">คำอธิบาย</label>
+                        <textarea class="form-control" name="description" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="isactive" id="createRoleIsActive" checked>
+                            <label class="form-check-label" for="createRoleIsActive">ใช้งาน</label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">หมายเหตุ</label>
+                        <textarea class="form-control" name="remark" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="submit" class="btn btn-primary">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal แก้ไขบทบาท / 编辑角色模态框 -->
+<div class="modal fade" id="editRoleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>แก้ไขบทบาท</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editRoleForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="editRoleId">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">ชื่อบทบาท <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="rolename" id="editRoleName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ชื่อแสดง</label>
+                        <input type="text" class="form-control" name="roledisplayname" id="editRoleDisplayName">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">คำอธิบาย</label>
+                        <textarea class="form-control" name="description" id="editDescription" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="isactive" id="editRoleIsActive">
+                            <label class="form-check-label" for="editRoleIsActive">ใช้งาน</label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">หมายเหตุ</label>
+                        <textarea class="form-control" name="remark" id="editRoleRemark" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="submit" class="btn btn-primary">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // สร้างบทบาท / 创建角色
+        document.getElementById('createRoleForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+
+            try {
+                const response = await fetch('@Url.Action("Create", "RoleManagement")', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'สำเร็จ',
+                        text: result.message,
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => location.reload());
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'เกิดข้อผิดพลาด',
+                        text: result.message
+                    });
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เกิดข้อผิดพลาด',
+                    text: 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้'
+                });
+            }
+        });
+
+        // แก้ไขบทบาท / 编辑角色
+        document.querySelectorAll('.edit-role').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const modal = new bootstrap.Modal(document.getElementById('editRoleModal'));
+                document.getElementById('editRoleId').value = this.dataset.id;
+                document.getElementById('editRoleName').value = this.dataset.rolename;
+                document.getElementById('editRoleDisplayName').value = this.dataset.roledisplayname || '';
+                document.getElementById('editDescription').value = this.dataset.description || '';
+                document.getElementById('editRoleIsActive').checked = this.dataset.isactive === 'True';
+                document.getElementById('editRoleRemark').value = this.dataset.remark || '';
+                modal.show();
+            });
+        });
+
+        document.getElementById('editRoleForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const id = formData.get('id');
+
+            try {
+                const response = await fetch(`@Url.Action("Edit", "RoleManagement")/${id}`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'สำเร็จ',
+                        text: result.message,
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => location.reload());
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'เกิดข้อผิดพลาด',
+                        text: result.message
+                    });
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เกิดข้อผิดพลาด',
+                    text: 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้'
+                });
+            }
+        });
+
+        // ลบบทบาท / 删除角色
+        document.querySelectorAll('.delete-role').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const id = this.dataset.id;
+                const roleName = this.dataset.rolename;
+
+                const result = await Swal.fire({
+                    title: 'ยืนยันการลบ',
+                    html: `คุณต้องการลบบทบาท <strong>${roleName}</strong> หรือไม่?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'ลบ',
+                    cancelButtonText: 'ยกเลิก'
+                });
+
+                if (result.isConfirmed) {
+                    try {
+                        const formData = new FormData();
+                        formData.append('id', id);
+                        formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+
+                        const response = await fetch('@Url.Action("Delete", "RoleManagement")', {
+                            method: 'POST',
+                            body: formData
+                        });
+
+                        const data = await response.json();
+                        if (data.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'สำเร็จ',
+                                text: data.message,
+                                timer: 1500,
+                                showConfirmButton: false
+                            }).then(() => location.reload());
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'เกิดข้อผิดพลาด',
+                                text: data.message
+                            });
+                        }
+                    } catch (error) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'เกิดข้อผิดพลาด',
+                            text: 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้'
+                        });
+                    }
+                }
+            });
+        });
+    </script>
+}
+

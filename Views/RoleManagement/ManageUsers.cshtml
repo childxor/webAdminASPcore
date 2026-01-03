@@ -1,0 +1,97 @@
+@model lottoly_pound.Models.SysRole
+@{
+    ViewData["Title"] = "จัดการผู้ใช้บทบาท";
+    var role = ViewBag.Role as lottoly_pound.Models.SysRole;
+    var roleUsers = ViewBag.RoleUsers as List<int> ?? new List<int>();
+    var users = ViewBag.Users as List<lottoly_pound.Models.SysUser> ?? new List<lottoly_pound.Models.SysUser>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-people me-2"></i>จัดการผู้ใช้: @role?.roledisplayname</h2>
+    <a href="@Url.Action("Index")" class="btn btn-secondary">
+        <i class="bi bi-arrow-left me-2"></i>กลับ
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form id="usersForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="roleId" value="@role?.id">
+            <div class="row">
+                @foreach (var user in users)
+                {
+                    <div class="col-md-6 mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" 
+                                   name="userIds" value="@user.id" 
+                                   id="user_@user.id"
+                                   @(roleUsers.Contains(user.id) ? "checked" : "")>
+                            <label class="form-check-label" for="user_@user.id">
+                                <strong>@user.fullname</strong>
+                                <br>
+                                <small class="text-muted">@user.username</small>
+                            </label>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-2"></i>บันทึก
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.getElementById('usersForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const roleId = document.getElementById('roleId').value;
+            const checkboxes = document.querySelectorAll('input[name="userIds"]:checked');
+            const userIds = Array.from(checkboxes).map(cb => parseInt(cb.value));
+
+            const formData = new FormData();
+            formData.append('roleId', roleId);
+            formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+            userIds.forEach(id => {
+                formData.append('userIds', id);
+            });
+
+            try {
+                const response = await fetch('@Url.Action("SaveRoleUsers", "RoleManagement")', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'สำเร็จ',
+                        text: result.message,
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'เกิดข้อผิดพลาด',
+                        text: result.message
+                    });
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เกิดข้อผิดพลาด',
+                    text: 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้'
+                });
+            }
+        });
+    </script>
+}
+
