@@ -1,0 +1,217 @@
+@model List<lottoly_pound.Models.SysAuditLog>
+
+<!-- ฟอร์มค้นหา -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="get" action="@Url.Action("AuditLog")" id="searchForm">
+                <div class="row g-3">
+                    <div class="col-md-2">
+                        <label class="form-label">ชื่อผู้ใช้</label>
+                        <input type="text" class="form-control" name="username" value="@ViewBag.Username" placeholder="ค้นหาชื่อผู้ใช้">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">ประเภทการทำงาน</label>
+                        <select class="form-select" name="actiontype">
+                            <option value="">ทั้งหมด</option>
+                            <option value="create" selected="@(ViewBag.ActionType == "create")">สร้าง</option>
+                            <option value="update" selected="@(ViewBag.ActionType == "update")">แก้ไข</option>
+                            <option value="delete" selected="@(ViewBag.ActionType == "delete")">ลบ</option>
+                            <option value="view" selected="@(ViewBag.ActionType == "view")">ดู</option>
+                            <option value="export" selected="@(ViewBag.ActionType == "export")">ส่งออก</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">ตาราง</label>
+                        <input type="text" class="form-control" name="tablename" value="@ViewBag.TableName" placeholder="ค้นหาตาราง">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">สถานะ</label>
+                        <select class="form-select" name="status">
+                            <option value="">ทั้งหมด</option>
+                            <option value="success" selected="@(ViewBag.Status == "success")">สำเร็จ</option>
+                            <option value="failed" selected="@(ViewBag.Status == "failed")">ล้มเหลว</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">วันที่เริ่มต้น</label>
+                        <input type="date" class="form-control" name="startDate" value="@(ViewBag.StartDate?.ToString("yyyy-MM-dd"))">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">วันที่สิ้นสุด</label>
+                        <input type="date" class="form-control" name="endDate" value="@(ViewBag.EndDate?.ToString("yyyy-MM-dd"))">
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search"></i> ค้นหา
+                        </button>
+                        <a href="@Url.Action("AuditLog")" class="btn btn-secondary">
+                            <i class="bi bi-arrow-clockwise"></i> รีเซ็ต
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ตารางข้อมูล -->
+    <div class="card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <span class="text-muted">พบทั้งหมด @ViewBag.TotalCount รายการ</span>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover table-striped">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ลำดับ</th>
+                            <th>ชื่อผู้ใช้</th>
+                            <th>ประเภท</th>
+                            <th>ตาราง</th>
+                            <th>Record ID</th>
+                            <th>สถานะ</th>
+                            <th>IP Address</th>
+                            <th>วันที่</th>
+                            <th>การจัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            var index = ((int)ViewBag.Page - 1) * (int)ViewBag.PageSize + 1;
+                            @foreach (var log in Model)
+                            {
+                                <tr>
+                                    <td>@index</td>
+                                    <td>@log.username</td>
+                                    <td>
+                                        @if (log.actiontype == "create")
+                                        {
+                                            <span class="badge bg-success">สร้าง</span>
+                                        }
+                                        else if (log.actiontype == "update")
+                                        {
+                                            <span class="badge bg-warning">แก้ไข</span>
+                                        }
+                                        else if (log.actiontype == "delete")
+                                        {
+                                            <span class="badge bg-danger">ลบ</span>
+                                        }
+                                        else if (log.actiontype == "view")
+                                        {
+                                            <span class="badge bg-info">ดู</span>
+                                        }
+                                        else if (log.actiontype == "export")
+                                        {
+                                            <span class="badge bg-primary">ส่งออก</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@log.actiontype</span>
+                                        }
+                                    </td>
+                                    <td>@log.tablename</td>
+                                    <td>@log.recordid</td>
+                                    <td>
+                                        @if (log.status == "success")
+                                        {
+                                            <span class="badge bg-success">สำเร็จ</span>
+                                        }
+                                        else if (log.status == "failed")
+                                        {
+                                            <span class="badge bg-danger">ล้มเหลว</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@log.status</span>
+                                        }
+                                    </td>
+                                    <td>@log.ipaddress</td>
+                                    <td>@log.logdate.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                    <td>
+                                        <button type="button" class="btn btn-sm btn-info" onclick="viewAuditLogDetail(@log.id)">
+                                            <i class="bi bi-eye"></i> ดูรายละเอียด
+                                        </button>
+                                    </td>
+                                </tr>
+                                index++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="9" class="text-center text-muted py-4">
+                                    <i class="bi bi-inbox"></i> ไม่พบข้อมูล
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if (ViewBag.TotalPages > 1)
+            {
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        @if (ViewBag.Page > 1)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="@Url.Action("AuditLog", new { username = ViewBag.Username, actiontype = ViewBag.ActionType, tablename = ViewBag.TableName, status = ViewBag.Status, startDate = ViewBag.StartDate, endDate = ViewBag.EndDate, page = ViewBag.Page - 1, pageSize = ViewBag.PageSize })">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                        }
+
+                        @for (int i = Math.Max(1, ViewBag.Page - 2); i <= Math.Min(ViewBag.TotalPages, ViewBag.Page + 2); i++)
+                        {
+                            <li class="page-item @(i == ViewBag.Page ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("AuditLog", new { username = ViewBag.Username, actiontype = ViewBag.ActionType, tablename = ViewBag.TableName, status = ViewBag.Status, startDate = ViewBag.StartDate, endDate = ViewBag.EndDate, page = i, pageSize = ViewBag.PageSize })">
+                                    @i
+                                </a>
+                            </li>
+                        }
+
+                        @if (ViewBag.Page < ViewBag.TotalPages)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="@Url.Action("AuditLog", new { username = ViewBag.Username, actiontype = ViewBag.ActionType, tablename = ViewBag.TableName, status = ViewBag.Status, startDate = ViewBag.StartDate, endDate = ViewBag.EndDate, page = ViewBag.Page + 1, pageSize = ViewBag.PageSize })">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+
+<script>
+    function viewAuditLogDetail(id) {
+        fetch('@Url.Action("AuditLogDetail")/' + id)
+            .then(response => response.text())
+            .then(html => {
+                const modal = document.getElementById('auditLogDetailModal');
+                const content = document.getElementById('auditLogDetailContent');
+                
+                if (content && modal) {
+                    content.innerHTML = html;
+                    new bootstrap.Modal(modal).show();
+                }
+            })
+            .catch(error => {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'เกิดข้อผิดพลาด',
+                        text: 'ไม่สามารถโหลดข้อมูลได้'
+                    });
+                }
+            });
+    }
+</script>
+

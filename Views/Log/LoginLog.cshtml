@@ -1,0 +1,205 @@
+@model List<lottoly_pound.Models.SysLoginLog>
+
+<!-- ฟอร์มค้นหา -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="get" action="@Url.Action("LoginLog")" id="searchForm">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">ชื่อผู้ใช้</label>
+                        <input type="text" class="form-control" name="username" value="@ViewBag.Username" placeholder="ค้นหาชื่อผู้ใช้">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">ประเภท</label>
+                        <select class="form-select" name="logintype">
+                            <option value="">ทั้งหมด</option>
+                            <option value="login" selected="@(ViewBag.LoginType == "login")">เข้าสู่ระบบ</option>
+                            <option value="logout" selected="@(ViewBag.LoginType == "logout")">ออกจากระบบ</option>
+                            <option value="failed" selected="@(ViewBag.LoginType == "failed")">ล็อกอินล้มเหลว</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">สถานะ</label>
+                        <select class="form-select" name="status">
+                            <option value="">ทั้งหมด</option>
+                            <option value="success" selected="@(ViewBag.Status == "success")">สำเร็จ</option>
+                            <option value="failed" selected="@(ViewBag.Status == "failed")">ล้มเหลว</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">วันที่เริ่มต้น</label>
+                        <input type="date" class="form-control" name="startDate" value="@(ViewBag.StartDate?.ToString("yyyy-MM-dd"))">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">วันที่สิ้นสุด</label>
+                        <input type="date" class="form-control" name="endDate" value="@(ViewBag.EndDate?.ToString("yyyy-MM-dd"))">
+                    </div>
+                    <div class="col-md-1 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> ค้นหา
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ตารางข้อมูล -->
+    <div class="card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <span class="text-muted">พบทั้งหมด @ViewBag.TotalCount รายการ</span>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover table-striped">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ลำดับ</th>
+                            <th>ชื่อผู้ใช้</th>
+                            <th>ประเภท</th>
+                            <th>สถานะ</th>
+                            <th>IP Address</th>
+                            <th>วันที่</th>
+                            <th>ข้อความผิดพลาด</th>
+                            <th>การจัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            var index = ((int)ViewBag.Page - 1) * (int)ViewBag.PageSize + 1;
+                            @foreach (var log in Model)
+                            {
+                                <tr>
+                                    <td>@index</td>
+                                    <td>@log.username</td>
+                                    <td>
+                                        @if (log.logintype == "login")
+                                        {
+                                            <span class="badge bg-success">เข้าสู่ระบบ</span>
+                                        }
+                                        else if (log.logintype == "logout")
+                                        {
+                                            <span class="badge bg-info">ออกจากระบบ</span>
+                                        }
+                                        else if (log.logintype == "failed")
+                                        {
+                                            <span class="badge bg-danger">ล็อกอินล้มเหลว</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@log.logintype</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (log.status == "success")
+                                        {
+                                            <span class="badge bg-success">สำเร็จ</span>
+                                        }
+                                        else if (log.status == "failed")
+                                        {
+                                            <span class="badge bg-danger">ล้มเหลว</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@log.status</span>
+                                        }
+                                    </td>
+                                    <td>@log.ipaddress</td>
+                                    <td>@log.logdate.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(log.errormessage))
+                                        {
+                                            <span class="text-danger small">@log.errormessage</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn btn-sm btn-info" onclick="viewLoginLogDetail(@log.id)">
+                                            <i class="bi bi-eye"></i> ดูรายละเอียด
+                                        </button>
+                                    </td>
+                                </tr>
+                                index++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    <i class="bi bi-inbox"></i> ไม่พบข้อมูล
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if (ViewBag.TotalPages > 1)
+            {
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        @if (ViewBag.Page > 1)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="@Url.Action("LoginLog", new { username = ViewBag.Username, logintype = ViewBag.LoginType, status = ViewBag.Status, startDate = ViewBag.StartDate, endDate = ViewBag.EndDate, page = ViewBag.Page - 1, pageSize = ViewBag.PageSize })">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                        }
+
+                        @for (int i = Math.Max(1, ViewBag.Page - 2); i <= Math.Min(ViewBag.TotalPages, ViewBag.Page + 2); i++)
+                        {
+                            <li class="page-item @(i == ViewBag.Page ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("LoginLog", new { username = ViewBag.Username, logintype = ViewBag.LoginType, status = ViewBag.Status, startDate = ViewBag.StartDate, endDate = ViewBag.EndDate, page = i, pageSize = ViewBag.PageSize })">
+                                    @i
+                                </a>
+                            </li>
+                        }
+
+                        @if (ViewBag.Page < ViewBag.TotalPages)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="@Url.Action("LoginLog", new { username = ViewBag.Username, logintype = ViewBag.LoginType, status = ViewBag.Status, startDate = ViewBag.StartDate, endDate = ViewBag.EndDate, page = ViewBag.Page + 1, pageSize = ViewBag.PageSize })">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+
+<script>
+    function viewLoginLogDetail(id) {
+        fetch('@Url.Action("LoginLogDetail")/' + id)
+            .then(response => response.text())
+            .then(html => {
+                const modal = document.getElementById('loginLogDetailModal');
+                const content = document.getElementById('loginLogDetailContent');
+                
+                if (content && modal) {
+                    content.innerHTML = html;
+                    new bootstrap.Modal(modal).show();
+                }
+            })
+            .catch(error => {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'เกิดข้อผิดพลาด',
+                        text: 'ไม่สามารถโหลดข้อมูลได้'
+                    });
+                }
+            });
+    }
+</script>
+

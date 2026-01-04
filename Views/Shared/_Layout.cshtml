@@ -72,13 +72,15 @@
             margin-right: 0.75rem;
             font-size: 1.1rem;
         }
-        .menu-item.has-children::after {
-            content: '\f285';
-            font-family: 'bootstrap-icons';
+        .menu-item-wrapper {
+            position: relative;
+        }
+        .menu-arrow {
             margin-left: auto;
             transition: transform 0.3s;
+            font-size: 0.9rem;
         }
-        .menu-item.expanded::after {
+        .menu-item.expanded .menu-arrow {
             transform: rotate(90deg);
         }
         .submenu {
@@ -166,17 +168,20 @@
                 <div class="menu-wrapper">
                     @if (hasChildren)
                     {
-                        <a href="javascript:void(0)" class="menu-item has-children" data-menu-id="@menu.Id">
-                            <i class="bi @menu.Icon"></i>
-                            <span>@menu.Name</span>
-                        </a>
-                        <div class="submenu" id="submenu-@menu.Id">
-                            @foreach (var child in menu.ChildMenus)
-                            {
-                                <a href="@child.Url" class="submenu-item">
-                                    <i class="bi @child.Icon me-2"></i>@child.Name
-                                </a>
-                            }
+                        <div class="menu-item-wrapper">
+                            <a href="javascript:void(0)" class="menu-item has-children" data-menu-id="@menu.Id" onclick="toggleSubmenu(@menu.Id, event)">
+                                <i class="bi @menu.Icon"></i>
+                                <span>@menu.Name</span>
+                                <i class="bi bi-chevron-right menu-arrow" id="arrow-@menu.Id"></i>
+                            </a>
+                            <div class="submenu" id="submenu-@menu.Id">
+                                @foreach (var child in menu.ChildMenus)
+                                {
+                                    <a href="@child.Url" class="submenu-item">
+                                        <i class="bi @child.Icon me-2"></i>@child.Name
+                                    </a>
+                                }
+                            </div>
                         </div>
                     }
                     else
@@ -228,16 +233,37 @@
             document.getElementById('sidebar').classList.toggle('show');
         });
 
-        // Menu Expand/Collapse / 菜单展开/折叠
-        document.querySelectorAll('.menu-item.has-children').forEach(item => {
-            item.addEventListener('click', function(e) {
-                e.preventDefault();
-                const menuId = this.getAttribute('data-menu-id');
-                const submenu = document.getElementById('submenu-' + menuId);
-                this.classList.toggle('expanded');
-                submenu.classList.toggle('expanded');
-            });
-        });
+        // ฟังก์ชันขยาย/ย่อ submenu / 展开/折叠子菜单函数
+        function toggleSubmenu(menuId, event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            
+            const menuItem = document.querySelector(`.menu-item[data-menu-id="${menuId}"]`);
+            const submenu = document.getElementById('submenu-' + menuId);
+            const arrow = document.getElementById('arrow-' + menuId);
+            
+            if (!menuItem || !submenu) {
+                console.error('ไม่พบเมนูหรือ submenu', menuId);
+                return false;
+            }
+            
+            const isExpanded = menuItem.classList.contains('expanded');
+            
+            if (isExpanded) {
+                menuItem.classList.remove('expanded');
+                submenu.classList.remove('expanded');
+            } else {
+                menuItem.classList.add('expanded');
+                submenu.classList.add('expanded');
+            }
+            
+            return false;
+        }
+        
+        // ทำให้ฟังก์ชัน toggleSubmenu เป็น global / 使toggleSubmenu函数成为全局函数
+        window.toggleSubmenu = toggleSubmenu;
 
         // Logout / 登出
         document.getElementById('logoutBtn')?.addEventListener('click', async function() {

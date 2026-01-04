@@ -1,0 +1,94 @@
+@model lottoly_pound.Models.SysLoginLog
+
+<div class="row">
+    <div class="col-md-6">
+        <table class="table table-bordered">
+            <tr>
+                <th class="bg-light" style="width: 40%;">ID:</th>
+                <td>@Model.id</td>
+            </tr>
+            <tr>
+                <th class="bg-light">ชื่อผู้ใช้:</th>
+                <td>@Model.username</td>
+            </tr>
+            <tr>
+                <th class="bg-light">User ID:</th>
+                <td>@Model.userid</td>
+            </tr>
+            <tr>
+                <th class="bg-light">ประเภท:</th>
+                <td>
+                    @if (Model.logintype == "login")
+                    {
+                        <span class="badge bg-success">เข้าสู่ระบบ</span>
+                    }
+                    else if (Model.logintype == "logout")
+                    {
+                        <span class="badge bg-info">ออกจากระบบ</span>
+                    }
+                    else if (Model.logintype == "failed")
+                    {
+                        <span class="badge bg-danger">ล็อกอินล้มเหลว</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">@Model.logintype</span>
+                    }
+                </td>
+            </tr>
+            <tr>
+                <th class="bg-light">สถานะ:</th>
+                <td>
+                    @if (Model.status == "success")
+                    {
+                        <span class="badge bg-success">สำเร็จ</span>
+                    }
+                    else if (Model.status == "failed")
+                    {
+                        <span class="badge bg-danger">ล้มเหลว</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">@Model.status</span>
+                    }
+                </td>
+            </tr>
+            <tr>
+                <th class="bg-light">วันที่:</th>
+                <td>@Model.logdate.ToString("yyyy-MM-dd HH:mm:ss")</td>
+            </tr>
+        </table>
+    </div>
+    <div class="col-md-6">
+        <table class="table table-bordered">
+            <tr>
+                <th class="bg-light" style="width: 40%;">IP Address:</th>
+                <td>@Model.ipaddress</td>
+            </tr>
+            <tr>
+                <th class="bg-light">User Agent:</th>
+                <td>
+                    <small class="text-muted">@Model.useragent</small>
+                </td>
+            </tr>
+            <tr>
+                <th class="bg-light">ข้อความผิดพลาด:</th>
+                <td>
+                    @if (!string.IsNullOrEmpty(Model.errormessage))
+                    {
+                        <span class="text-danger">@Model.errormessage</span>
+                    }
+                    else
+                    {
+                        <span class="text-muted">-</span>
+                    }
+                </td>
+            </tr>
+            <tr>
+                <th class="bg-light">หมายเหตุ:</th>
+                <td>@(Model.remark ?? "-")</td>
+            </tr>
+        </table>
+    </div>
+</div>
+

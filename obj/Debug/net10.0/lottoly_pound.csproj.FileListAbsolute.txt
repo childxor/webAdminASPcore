@@ -90,7 +90,6 @@ C:\Users\child\source\repos\lottoly_pound\lottoly_pound\obj\Debug\net10.0\static
 C:\Users\child\source\repos\lottoly_pound\lottoly_pound\obj\Debug\net10.0\staticwebassets.development.json
 C:\Users\child\source\repos\lottoly_pound\lottoly_pound\obj\Debug\net10.0\staticwebassets.build.endpoints.json
 C:\Users\child\source\repos\lottoly_pound\lottoly_pound\obj\Debug\net10.0\swae.build.ex.cache
-C:\Users\child\source\repos\lottoly_pound\lottoly_pound\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
 C:\Users\child\source\repos\lottoly_pound\lottoly_pound\obj\Debug\net10.0\lottoly_pound.dll
 C:\Users\child\source\repos\lottoly_pound\lottoly_pound\obj\Debug\net10.0\refint\lottoly_pound.dll
 C:\Users\child\source\repos\lottoly_pound\lottoly_pound\obj\Debug\net10.0\lottoly_pound.pdb
@@ -278,3 +277,5 @@ C:\Users\child\source\repos\lottoly_pound\lottoly_pound\bin\Debug\net10.0\runtim
 C:\Users\child\source\repos\lottoly_pound\lottoly_pound\bin\Debug\net10.0\runtimes\win-x86\native\Microsoft.Data.SqlClient.SNI.dll
 C:\Users\child\source\repos\lottoly_pound\lottoly_pound\bin\Debug\net10.0\runtimes\win\lib\net9.0\System.Windows.Extensions.dll
 C:\Users\child\source\repos\lottoly_pound\lottoly_pound\obj\Debug\net10.0\lottoly_.A58DD130.Up2Date
+C:\Users\child\source\repos\lottoly_pound\lottoly_pound\obj\Debug\net10.0\lottoly_pound.sourcelink.json
+C:\Users\child\source\repos\lottoly_pound\lottoly_pound\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt

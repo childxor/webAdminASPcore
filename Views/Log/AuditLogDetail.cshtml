@@ -1,0 +1,147 @@
+@model lottoly_pound.Models.SysAuditLog
+
+<div class="row">
+    <div class="col-md-6">
+        <table class="table table-bordered">
+            <tr>
+                <th class="bg-light" style="width: 40%;">ID:</th>
+                <td>@Model.id</td>
+            </tr>
+            <tr>
+                <th class="bg-light">ชื่อผู้ใช้:</th>
+                <td>@Model.username</td>
+            </tr>
+            <tr>
+                <th class="bg-light">User ID:</th>
+                <td>@Model.userid</td>
+            </tr>
+            <tr>
+                <th class="bg-light">ประเภทการทำงาน:</th>
+                <td>
+                    @if (Model.actiontype == "create")
+                    {
+                        <span class="badge bg-success">สร้าง</span>
+                    }
+                    else if (Model.actiontype == "update")
+                    {
+                        <span class="badge bg-warning">แก้ไข</span>
+                    }
+                    else if (Model.actiontype == "delete")
+                    {
+                        <span class="badge bg-danger">ลบ</span>
+                    }
+                    else if (Model.actiontype == "view")
+                    {
+                        <span class="badge bg-info">ดู</span>
+                    }
+                    else if (Model.actiontype == "export")
+                    {
+                        <span class="badge bg-primary">ส่งออก</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">@Model.actiontype</span>
+                    }
+                </td>
+            </tr>
+            <tr>
+                <th class="bg-light">ตาราง:</th>
+                <td>@Model.tablename</td>
+            </tr>
+            <tr>
+                <th class="bg-light">Record ID:</th>
+                <td>@Model.recordid</td>
+            </tr>
+            <tr>
+                <th class="bg-light">สถานะ:</th>
+                <td>
+                    @if (Model.status == "success")
+                    {
+                        <span class="badge bg-success">สำเร็จ</span>
+                    }
+                    else if (Model.status == "failed")
+                    {
+                        <span class="badge bg-danger">ล้มเหลว</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">@Model.status</span>
+                    }
+                </td>
+            </tr>
+            <tr>
+                <th class="bg-light">วันที่:</th>
+                <td>@Model.logdate.ToString("yyyy-MM-dd HH:mm:ss")</td>
+            </tr>
+        </table>
+    </div>
+    <div class="col-md-6">
+        <table class="table table-bordered">
+            <tr>
+                <th class="bg-light" style="width: 40%;">IP Address:</th>
+                <td>@Model.ipaddress</td>
+            </tr>
+            <tr>
+                <th class="bg-light">User Agent:</th>
+                <td>
+                    <small class="text-muted">@Model.useragent</small>
+                </td>
+            </tr>
+            <tr>
+                <th class="bg-light">ข้อความผิดพลาด:</th>
+                <td>
+                    @if (!string.IsNullOrEmpty(Model.errormessage))
+                    {
+                        <span class="text-danger">@Model.errormessage</span>
+                    }
+                    else
+                    {
+                        <span class="text-muted">-</span>
+                    }
+                </td>
+            </tr>
+            <tr>
+                <th class="bg-light">หมายเหตุ:</th>
+                <td>@(Model.remark ?? "-")</td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.oldvalues) || !string.IsNullOrEmpty(Model.newvalues))
+{
+    <div class="row mt-3">
+        <div class="col-12">
+            <h6 class="mb-2">การเปลี่ยนแปลงข้อมูล:</h6>
+            <div class="row">
+                @if (!string.IsNullOrEmpty(Model.oldvalues))
+                {
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-danger text-white">
+                                <strong>ข้อมูลเดิม</strong>
+                            </div>
+                            <div class="card-body">
+                                <pre class="mb-0" style="max-height: 300px; overflow-y: auto;">@Model.oldvalues</pre>
+                            </div>
+                        </div>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.newvalues))
+                {
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-success text-white">
+                                <strong>ข้อมูลใหม่</strong>
+                            </div>
+                            <div class="card-body">
+                                <pre class="mb-0" style="max-height: 300px; overflow-y: auto;">@Model.newvalues</pre>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+

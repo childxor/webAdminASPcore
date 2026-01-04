@@ -1,0 +1,195 @@
+@{
+    ViewData["Title"] = "จัดการ Log";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-12">
+            <h4 class="mb-0">
+                <i class="bi bi-journal-text"></i> จัดการ Log
+            </h4>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-3" id="logTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="loginlog-tab" data-bs-toggle="tab" data-bs-target="#loginlog" type="button" role="tab" aria-controls="loginlog" aria-selected="true">
+                <i class="bi bi-clock-history"></i> บันทึกการล็อกอิน
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="auditlog-tab" data-bs-toggle="tab" data-bs-target="#auditlog" type="button" role="tab" aria-controls="auditlog" aria-selected="false">
+                <i class="bi bi-journal-text"></i> บันทึกการทำงาน
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="logTabsContent">
+        <!-- Login Log Tab -->
+        <div class="tab-pane fade show active" id="loginlog" role="tabpanel" aria-labelledby="loginlog-tab">
+            <div id="loginLogContent">
+                <!-- เนื้อหาจะถูกโหลดด้วย AJAX -->
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">กำลังโหลด...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Audit Log Tab -->
+        <div class="tab-pane fade" id="auditlog" role="tabpanel" aria-labelledby="auditlog-tab">
+            <div id="auditLogContent">
+                <!-- เนื้อหาจะถูกโหลดด้วย AJAX -->
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">กำลังโหลด...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal รายละเอียด Login Log -->
+<div class="modal fade" id="loginLogDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">รายละเอียดบันทึกการล็อกอิน</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="loginLogDetailContent">
+                <!-- เนื้อหาจะถูกโหลดด้วย AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal รายละเอียด Audit Log -->
+<div class="modal fade" id="auditLogDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">รายละเอียดบันทึกการทำงาน</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="auditLogDetailContent">
+                <!-- เนื้อหาจะถูกโหลดด้วย AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // โหลด Login Log เมื่อเปิดหน้า
+    document.addEventListener('DOMContentLoaded', function() {
+        // โหลด Login Log ครั้งแรก
+        loadLoginLog();
+        
+        // จับ event เมื่อเปลี่ยน tab ด้วย Bootstrap 5
+        const loginLogTab = document.getElementById('loginlog-tab');
+        const auditLogTab = document.getElementById('auditlog-tab');
+        
+        if (loginLogTab) {
+            loginLogTab.addEventListener('shown.bs.tab', function(e) {
+                e.stopPropagation();
+                // ตรวจสอบว่ามีข้อมูลแล้วหรือยัง
+                const content = document.getElementById('loginLogContent');
+                if (content && (content.innerHTML.trim() === '' || content.querySelector('.spinner-border'))) {
+                    loadLoginLog();
+                }
+            });
+        }
+        
+        if (auditLogTab) {
+            auditLogTab.addEventListener('shown.bs.tab', function(e) {
+                e.stopPropagation();
+                // ตรวจสอบว่ามีข้อมูลแล้วหรือยัง
+                const content = document.getElementById('auditLogContent');
+                if (content && (content.innerHTML.trim() === '' || content.querySelector('.spinner-border'))) {
+                    loadAuditLog();
+                }
+            });
+        }
+        
+        // ป้องกัน event bubbling จาก tabs ไปยัง sidebar
+        const logTabs = document.getElementById('logTabs');
+        if (logTabs) {
+            logTabs.addEventListener('click', function(e) {
+                e.stopPropagation();
+            }, true); // ใช้ capture phase
+        }
+        
+        const logTabsContent = document.getElementById('logTabsContent');
+        if (logTabsContent) {
+            logTabsContent.addEventListener('click', function(e) {
+                e.stopPropagation();
+            }, true); // ใช้ capture phase
+        }
+    });
+
+    function loadLoginLog() {
+        fetch('@Url.Action("LoginLog")')
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('loginLogContent').innerHTML = html;
+                // เรียกใช้ฟังก์ชัน viewLoginLogDetail จากหน้า LoginLog
+                if (typeof viewLoginLogDetail === 'undefined') {
+                    window.viewLoginLogDetail = function(id) {
+                        fetch('@Url.Action("LoginLogDetail")/' + id)
+                            .then(response => response.text())
+                            .then(html => {
+                                document.getElementById('loginLogDetailContent').innerHTML = html;
+                                new bootstrap.Modal(document.getElementById('loginLogDetailModal')).show();
+                            })
+                            .catch(error => {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'เกิดข้อผิดพลาด',
+                                    text: 'ไม่สามารถโหลดข้อมูลได้'
+                                });
+                            });
+                    };
+                }
+            })
+            .catch(error => {
+                document.getElementById('loginLogContent').innerHTML = 
+                    '<div class="alert alert-danger">เกิดข้อผิดพลาดในการโหลดข้อมูล</div>';
+            });
+    }
+
+    function loadAuditLog() {
+        fetch('@Url.Action("AuditLog")')
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('auditLogContent').innerHTML = html;
+                // เรียกใช้ฟังก์ชัน viewAuditLogDetail จากหน้า AuditLog
+                if (typeof viewAuditLogDetail === 'undefined') {
+                    window.viewAuditLogDetail = function(id) {
+                        fetch('@Url.Action("AuditLogDetail")/' + id)
+                            .then(response => response.text())
+                            .then(html => {
+                                document.getElementById('auditLogDetailContent').innerHTML = html;
+                                new bootstrap.Modal(document.getElementById('auditLogDetailModal')).show();
+                            })
+                            .catch(error => {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'เกิดข้อผิดพลาด',
+                                    text: 'ไม่สามารถโหลดข้อมูลได้'
+                                });
+                            });
+                    };
+                }
+            })
+            .catch(error => {
+                document.getElementById('auditLogContent').innerHTML = 
+                    '<div class="alert alert-danger">เกิดข้อผิดพลาดในการโหลดข้อมูล</div>';
+            });
+    }
+</script>
+
